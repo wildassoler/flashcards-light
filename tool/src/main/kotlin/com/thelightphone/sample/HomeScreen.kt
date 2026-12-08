@@ -39,6 +39,7 @@ import com.thelightphone.sdk.ui.LightTheme
 import com.thelightphone.sdk.ui.LightThemeController
 import com.thelightphone.sdk.ui.LightThemeTokens
 import com.thelightphone.sdk.ui.lightClickable
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
@@ -56,7 +57,10 @@ data class DecksUiState(
     val decks: List<DeckSummary> = emptyList(),
 )
 
-class HomeScreenViewModel(private val repository: AnkiRepository) : LightViewModel<Unit>() {
+class HomeScreenViewModel(
+    private val repository: AnkiRepository,
+    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
+) : LightViewModel<Unit>() {
 
     val uiState = MutableStateFlow(DecksUiState())
 
@@ -68,7 +72,7 @@ class HomeScreenViewModel(private val repository: AnkiRepository) : LightViewMod
     fun loadDecks() {
         viewModelScope.launch {
             uiState.value = uiState.value.copy(isLoading = true)
-            val decks = withContext(Dispatchers.IO) {
+            val decks = withContext(ioDispatcher) {
                 repository.listDecks().map { (id, name) ->
                     DeckSummary(
                         id = id,
@@ -84,7 +88,7 @@ class HomeScreenViewModel(private val repository: AnkiRepository) : LightViewMod
 
     fun createDeck(name: String) {
         viewModelScope.launch {
-            withContext(Dispatchers.IO) { repository.createDeck(name) }
+            withContext(ioDispatcher) { repository.createDeck(name) }
             loadDecks()
         }
     }

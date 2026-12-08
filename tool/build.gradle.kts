@@ -85,6 +85,7 @@ configurations.all {
 dependencies {
     implementation(project(":sdk:client"))
     testImplementation(libs.kotlin.test)
+    testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.11.0")
     ksp(libs.androidx.room.compiler)
 
     // --- Anki spaced-repetition engine (GPL-3.0) ---
